@@ -30,6 +30,8 @@ from transformers.masking_utils import create_causal_mask, create_sliding_window
 from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
 from transformers.models.qwen2 import modeling_qwen2 as mq
 
+from .hf_ops import to_device_async
+
 
 class _Piece:
     """A function over static buffers, replayed from a CUDA graph when available."""
@@ -86,6 +88,7 @@ class DecodeRunner:
         n_heads = cfg.num_attention_heads
         self.ao = torch.zeros((batch, 1, n_heads * self.head_dim), dtype=dtype, device=dev)
         self._mask_probe = torch.zeros((1, 1, hidden), dtype=dtype, device=dev)
+        self._no_masks = {t: None for t in set(cfg.layer_types)}
 
         if use_graphs and pool is None:
             pool = torch.cuda.graph_pool_handle()
@@ -161,10 +164,21 @@ class DecodeRunner:
         assert n == self.batch, (n, self.batch)
         positions = [c.get_seq_length() for c in caches]
         self.ids.copy_(torch.stack([t.reshape(()) for t in tokens]).view(n, 1))
-        self.pos.copy_(torch.tensor(positions, dtype=torch.long).view(n, 1), non_blocking=True)
+        self.pos.copy_(to_device_async(torch.tensor(positions, dtype=torch.long).view(n, 1), self.device))
         # Masks are built before the cache is updated, as in Qwen2Model.forward.
-        masks = [self._masks(c, torch.tensor([[p]], dtype=torch.long, device=self.device))
-                 for c, p in zip(caches, positions)]
+        # For a one-token query without padding the builder returns None (SDPA
+        # needs no mask). Once a request has shown that, it cannot change as
+        # its cache grows, so later steps skip the builder and the host-to-
+        # device copy of its position tensor.
+        masks = []
+        for c, p in zip(caches, positions):
+            if getattr(c, "_tce_decode_mask_none", False):
+                masks.append(self._no_masks)
+                continue
+            m = self._masks(c, to_device_async(torch.tensor([[p]], dtype=torch.long), self.device))
+            if all(v is None for v in m.values()):
+                c._tce_decode_mask_none = True
+            masks.append(m)
         self.pre()
         for li, layer in enumerate(self.layers):
             attn = layer.self_attn

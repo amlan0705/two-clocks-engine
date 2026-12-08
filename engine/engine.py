@@ -224,19 +224,19 @@ class ScheduledEngine(_Base):
         self._accept(arrivals)
         self._admit()
 
+        # Queue this step's decodes, then its prefill chunk, and only then wait
+        # for results. The CPU launches the chunk while the GPU is still
+        # running the decodes, so the GPU does not sit idle between them.
+        # Decode tokens are still emitted the moment each one is host-ready,
+        # in launch order, before the chunk's first token.
         decs = [r for r in self.active if r.state == DEC]
-        if decs:
-            toks = self._decode(decs)
-            self.emitter.flush(emit)
-            for r, t in zip(decs, toks):
-                self._commit(r, t)
-            c.decode_rounds += 1
-            c.decode_tokens += len(decs)
+        toks = self._decode(decs) if decs else []
         run_before = c.chunks_run
         reused_before = c.chunks_reused
 
         budget = 1 if decs else None   # model-run chunks allowed this step (None = until one prompt completes)
         ran_chunks = 0
+        firsts = []
         for r in [r for r in self.active if r.state == PF]:
             finished = False
             while r.state == PF:
@@ -246,13 +246,21 @@ class ScheduledEngine(_Base):
                 ran_chunks += int(ran)
                 if first is not None:
                     self.emitter.push(r, first)
-                    self.emitter.flush(emit)
-                    self._commit(r, first)
+                    firsts.append((r, first))
                     finished = True
             if budget is not None and ran_chunks >= budget:
                 break
             if budget is None and finished:
                 break
+
+        self.emitter.flush(emit)
+        for r, t in zip(decs, toks):
+            self._commit(r, t)
+        for r, t in firsts:
+            self._commit(r, t)
+        if decs:
+            c.decode_rounds += 1
+            c.decode_tokens += len(decs)
         self._retire()
         if c.trace:
             c.step_log.append((t0, len(decs), c.chunks_run - run_before, c.chunks_reused - reused_before,

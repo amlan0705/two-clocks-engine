@@ -27,10 +27,23 @@ def greedy(logits_row: torch.Tensor) -> torch.Tensor:
     return torch.argmax(logits_row, dim=-1)
 
 
+def to_device_async(t: torch.Tensor, device) -> torch.Tensor:
+    """Host-to-device copy that does not stall the CPU on queued GPU work.
+
+    A copy from ordinary (pageable) host memory synchronizes the stream first,
+    so the CPU would wait for every queued forward before it could launch the
+    next one. Staging through pinned memory keeps the copy asynchronous; the
+    caching host allocator keeps the buffer alive until the copy completes.
+    """
+    if torch.device(device).type != "cuda":
+        return t.to(device)
+    return t.pin_memory().to(device, non_blocking=True)
+
+
 @torch.no_grad()
 def forward_tokens(model, token_ids: list[int], cache: DynamicCache, device) -> torch.Tensor:
     """Run the reference forward on `token_ids` and return the greedy next token (device tensor, shape [])."""
-    ids = torch.tensor([token_ids], dtype=torch.long, device=device)
+    ids = to_device_async(torch.tensor([token_ids], dtype=torch.long), device)
     out = model(input_ids=ids, past_key_values=cache, use_cache=True)
     return greedy(out.logits[0, -1])
 
