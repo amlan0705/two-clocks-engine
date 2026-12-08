@@ -1,0 +1,136 @@
+{
+ "environment": {
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "transformers": "5.15.1",
+  "target_revision": "8faed761d45a263340a0528343f099c05c9a4323"
+ },
+ "rows": [
+  {
+   "path": "eager_decode",
+   "batch": 1,
+   "kv": 128,
+   "ms": 53.820158999968726
+  },
+  {
+   "path": "fast_decode",
+   "batch": 1,
+   "kv": 128,
+   "ms": 21.742259000006925
+  },
+  {
+   "path": "shared_dense_decode",
+   "batch": 2,
+   "kv": 128,
+   "ms": 38.82083499999567
+  },
+  {
+   "path": "shared_dense_decode",
+   "batch": 4,
+   "kv": 128,
+   "ms": 73.09903149999286
+  },
+  {
+   "path": "shared_dense_decode",
+   "batch": 8,
+   "kv": 128,
+   "ms": 104.93265300002008
+  },
+  {
+   "path": "prefill_chunk_128",
+   "batch": 1,
+   "kv": 128,
+   "ms": 39.21654600000579
+  },
+  {
+   "path": "cache_clone_overhead",
+   "batch": 1,
+   "kv": 128,
+   "ms": 2.0162264999896706
+  },
+  {
+   "path": "eager_decode",
+   "batch": 1,
+   "kv": 512,
+   "ms": 41.10068849999493
+  },
+  {
+   "path": "fast_decode",
+   "batch": 1,
+   "kv": 512,
+   "ms": 22.71862599999963
+  },
+  {
+   "path": "shared_dense_decode",
+   "batch": 2,
+   "kv": 512,
+   "ms": 30.0272079999786
+  },
+  {
+   "path": "shared_dense_decode",
+   "batch": 4,
+   "kv": 512,
+   "ms": 55.00308250000785
+  },
+  {
+   "path": "shared_dense_decode",
+   "batch": 8,
+   "kv": 512,
+   "ms": 112.54370250000534
+  },
+  {
+   "path": "prefill_chunk_128",
+   "batch": 1,
+   "kv": 512,
+   "ms": 43.065108000035934
+  },
+  {
+   "path": "cache_clone_overhead",
+   "batch": 1,
+   "kv": 512,
+   "ms": 2.265905499996279
+  },
+  {
+   "path": "eager_decode",
+   "batch": 1,
+   "kv": 768,
+   "ms": 40.126560000004474
+  },
+  {
+   "path": "fast_decode",
+   "batch": 1,
+   "kv": 768,
+   "ms": 24.300363500032063
+  },
+  {
+   "path": "shared_dense_decode",
+   "batch": 2,
+   "kv": 768,
+   "ms": 31.64372399999138
+  },
+  {
+   "path": "shared_dense_decode",
+   "batch": 4,
+   "kv": 768,
+   "ms": 55.801294999980655
+  },
+  {
+   "path": "shared_dense_decode",
+   "batch": 8,
+   "kv": 768,
+   "ms": 138.37856399999282
+  },
+  {
+   "path": "prefill_chunk_128",
+   "batch": 1,
+   "kv": 768,
+   "ms": 46.23773349999283
+  },
+  {
+   "path": "cache_clone_overhead",
+   "batch": 1,
+   "kv": 768,
+   "ms": 2.0816459999934978
+  }
+ ]
+}

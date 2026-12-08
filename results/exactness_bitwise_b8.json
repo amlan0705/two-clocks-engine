@@ -1,0 +1,13 @@
+{
+ "steps": 2048,
+ "logit_mismatch_steps": 2048,
+ "argmax_mismatch": 4,
+ "max_abs_diff": 0.171875,
+ "min_ref_margin": 0.0,
+ "environment": {
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "transformers": "5.15.1",
+  "target_revision": "8faed761d45a263340a0528343f099c05c9a4323"
+ }
+}

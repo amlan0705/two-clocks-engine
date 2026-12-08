@@ -1,0 +1,77 @@
+{
+ "requests": 241,
+ "exact": 230,
+ "tokens": 8893,
+ "first_divergence": [
+  {
+   "request": "t0r1",
+   "position": 1,
+   "ref_margin": 0.0078125
+  },
+  {
+   "request": "t0r4",
+   "position": 52,
+   "ref_margin": 0.015625
+  },
+  {
+   "request": "t3r3",
+   "position": 21,
+   "ref_margin": 0.015625
+  },
+  {
+   "request": "t9r6",
+   "position": 10,
+   "ref_margin": 0.0
+  },
+  {
+   "request": "t10r5",
+   "position": 6,
+   "ref_margin": 0.0
+  },
+  {
+   "request": "t10r6",
+   "position": 12,
+   "ref_margin": 0.015625
+  },
+  {
+   "request": "t13r5",
+   "position": 1,
+   "ref_margin": 0.0
+  },
+  {
+   "request": "t14r2",
+   "position": 6,
+   "ref_margin": 0.0
+  },
+  {
+   "request": "t14r6",
+   "position": 6,
+   "ref_margin": 0.0
+  },
+  {
+   "request": "t14r10",
+   "position": 1,
+   "ref_margin": 0.0078125
+  },
+  {
+   "request": "t15r7",
+   "position": 1,
+   "ref_margin": 0.0078125
+  }
+ ],
+ "margins_below": {
+  "0.0": 31,
+  "0.01": 51,
+  "0.02": 115,
+  "0.05": 222,
+  "0.1": 386,
+  "0.25": 622
+ },
+ "margin_count": 8893,
+ "environment": {
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "transformers": "5.15.1",
+  "target_revision": "8faed761d45a263340a0528343f099c05c9a4323"
+ }
+}
