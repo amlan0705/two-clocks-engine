@@ -55,6 +55,7 @@ bench/run_practice.py    the practice command
 bench/oracle.py          single-request oracle replica
 bench/exactness.py       bitwise and replay exactness checks on the T4
 bench/profile_step.py    step-time table (eager vs fast vs shared-dense decode, chunk cost)
+bench/mini_check.py      live-check rehearsal on a public-derived mini-trace
 bench/metrics.py         nearest-rank p95, worst gap, makespan, guards, score estimate
 benchmark/               kit files as shipped (prepare_inputs.py, setup_t4.py, requirements)
 tests/                   CPU tests with a tiny random Qwen2 (pytest -q)
@@ -68,6 +69,7 @@ python -m bench.profile_step                           # T4 step-time table -> r
 python -m bench.exactness --mode bitwise --batch 1     # fast runner vs reference, real model
 python -m bench.exactness --mode replay --decode batched --traces 30
 python -m bench.run_practice --trace                   # adds per-step counters to the summary
+python -m bench.mini_check                             # live-check rehearsal: mini-trace, exactness, timestamps, counters
 ```
 
 `requirements.txt` is empty on purpose: the supplied T4 environment is enough.
